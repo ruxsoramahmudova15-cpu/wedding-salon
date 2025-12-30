@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navbat Olish - Beauty Salon</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="top-contacts">
+        <span><i class="bi bi-telephone"></i> +998 90 123 45 67</span>
+        <span class="ms-4"><i class="bi bi-clock"></i> 09:00 - 20:00</span>
+      </div>
+      <div class="top-social">
+        <a href="#"><i class="bi bi-instagram"></i></a>
+        <a href="#"><i class="bi bi-telegram"></i></a>
+        <a href="#"><i class="bi bi-facebook"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-text">BEAUTY</span>
+        <span class="brand-sub">SALON</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Bosh sahifa</a></li>
+          <li class="nav-item"><a class="nav-link" href="services.html">Xizmatlar</a></li>
+          <li class="nav-item"><a class="nav-link" href="wedding-dresses.html">Kelin ko'ylaklari</a></li>
+          <li class="nav-item"><a class="nav-link" href="gallery.html">Galereya</a></li>
+          <li class="nav-item"><a class="nav-link active" href="queue.html">Navbat</a></li>
+          <li class="nav-item"><a class="nav-link" href="booking.html">Bron qilish</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Aloqa</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <section class="page-header">
+    <div class="container">
+      <span class="section-tag">NAVBAT</span>
+      <h1>Online Navbat</h1>
+      <p>Kutmasdan navbat oling</p>
+    </div>
+  </section>
+
+  <!-- Current Status -->
+  <section class="section" style="padding-top: 30px;">
+    <div class="container">
+      <div class="row justify-content-center mb-5">
+        <div class="col-md-8">
+          <div class="queue-status-card">
+            <div class="row text-center">
+              <div class="col-6">
+                <div class="status-item">
+                  <div class="status-number" id="current-serving">0</div>
+                  <div class="status-label">Hozir xizmat ko'rsatilmoqda</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="status-item">
+                  <div class="status-number" id="waiting-count">0</div>
+                  <div class="status-label">Kutayotganlar soni</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- Navbat olish formasi -->
+        <div class="col-md-5">
+          <div class="queue-form-card">
+            <h4 class="mb-4"><i class="bi bi-person-plus"></i> Navbat Olish</h4>
+            <form id="queue-form">
+              <div class="mb-3">
+                <label class="form-label">Ismingiz *</label>
+                <input type="text" class="form-control" name="name" required placeholder="Ismingizni kiriting">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Telefon raqamingiz *</label>
+                <input type="tel" class="form-control" name="phone" required placeholder="+998 90 123 45 67">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Xizmat turini tanlang *</label>
+                <select class="form-select" name="service" id="service-select" required>
+                  <option value="">Xizmatni tanlang...</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-elegant w-100">
+                <i class="bi bi-ticket-perforated"></i> Navbat Olish
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Navbat ro'yxati -->
+        <div class="col-md-7">
+          <div class="queue-list-card">
+            <h4 class="mb-4"><i class="bi bi-list-ol"></i> Bugungi Navbat</h4>
+            <div id="queue-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- My Queue Modal -->
+  <div class="modal fade" id="myQueueModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center py-5">
+          <div class="mb-4">
+            <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+          </div>
+          <h3 class="mb-2">Navbat olindi!</h3>
+          <div class="queue-ticket">
+            <span class="ticket-label">Sizning navbat raqamingiz</span>
+            <span class="ticket-number" id="my-queue-number">0</span>
+          </div>
+          <p class="text-muted mt-3" id="wait-time-text">Taxminiy kutish vaqti: 0 daqiqa</p>
+          <button type="button" class="btn-elegant mt-3" data-bs-dismiss="modal">Tushunarli</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer-modern">
+    <div class="container">
+      <div class="footer-top">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <div class="footer-brand">
+              <span class="brand-text">BEAUTY</span>
+              <span class="brand-sub">SALON</span>
+            </div>
+            <p class="footer-desc">Go'zallik saloni - sizning go'zalligingiz uchun professional xizmatlar</p>
+            <div class="footer-social">
+              <a href="#"><i class="bi bi-instagram"></i></a>
+              <a href="#"><i class="bi bi-telegram"></i></a>
+              <a href="#"><i class="bi bi-facebook"></i></a>
+              <a href="#"><i class="bi bi-youtube"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-4 mb-4">
+            <h5>Sahifalar</h5>
+            <ul>
+              <li><a href="services.html">Xizmatlar</a></li>
+              <li><a href="wedding-dresses.html">Kelin ko'ylaklari</a></li>
+              <li><a href="gallery.html">Galereya</a></li>
+              <li><a href="queue.html">Navbat</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-2 col-md-4 mb-4">
+            <h5>Xizmatlar</h5>
+            <ul>
+              <li><a href="services.html">Makiyaj</a></li>
+              <li><a href="services.html">Soch turmak</a></li>
+              <li><a href="services.html">Manikyur</a></li>
+              <li><a href="services.html">Kelin xizmati</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-4 col-md-4 mb-4">
+            <h5>Bog'lanish</h5>
+            <ul class="contact-list">
+              <li><i class="bi bi-geo-alt"></i> Toshkent sh., Chilonzor tumani</li>
+              <li><i class="bi bi-telephone"></i> +998 90 123 45 67</li>
+              <li><i class="bi bi-envelope"></i> info@beautysalon.uz</li>
+              <li><i class="bi bi-clock"></i> Har kuni: 09:00 - 20:00</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 Beauty Salon. Barcha huquqlar himoyalangan.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/queue.js"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navbat Boshqaruvi - Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <h3>💄 Beauty Salon</h3>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html"><i class="bi bi-speedometer2"></i> <span>Dashboard</span></a></li>
+      <li><a href="services.html"><i class="bi bi-list-check"></i> <span>Xizmatlar</span></a></li>
+      <li><a href="wedding-dresses.html"><i class="bi bi-heart"></i> <span>Kelin ko'ylaklari</span></a></li>
+      <li><a href="gallery.html"><i class="bi bi-images"></i> <span>Galereya</span></a></li>
+      <li><a href="bookings.html"><i class="bi bi-calendar-check"></i> <span>Bronlar</span></a></li>
+      <li><a href="queue.html" class="active"><i class="bi bi-people"></i> <span>Navbat</span></a></li>
+      <li><a href="reviews.html"><i class="bi bi-star"></i> <span>Izohlar</span></a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="admin-header">
+      <h4>🎫 Navbat Boshqaruvi</h4>
+      <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Chiqish</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="row mb-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: #28a745;">
+            <i class="bi bi-person-check"></i>
+          </div>
+          <div class="stat-info">
+            <h3 id="current-number">-</h3>
+            <p>Hozir xizmatda</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: #ffc107;">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+          <div class="stat-info">
+            <h3 id="waiting-count">0</h3>
+            <p>Kutayotganlar</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: #17a2b8;">
+            <i class="bi bi-check-circle"></i>
+          </div>
+          <div class="stat-info">
+            <h3 id="completed-count">0</h3>
+            <p>Bugun xizmat ko'rsatildi</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Queue Actions -->
+    <div class="content-card mb-4">
+      <div class="d-flex gap-3">
+        <button class="btn btn-success btn-lg" onclick="callNext()">
+          <i class="bi bi-arrow-right-circle"></i> Keyingi mijoz
+        </button>
+        <button class="btn btn-primary btn-lg" onclick="completeCurrentService()">
+          <i class="bi bi-check-lg"></i> Xizmat tugadi
+        </button>
+      </div>
+    </div>
+
+    <!-- Queue Table -->
+    <div class="content-card">
+      <h5 class="mb-3">Bugungi Navbat</h5>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Mijoz</th>
+              <th>Telefon</th>
+              <th>Xizmat</th>
+              <th>Vaqt</th>
+              <th>Holat</th>
+              <th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="queue-tbody">
+            <tr><td colspan="7" class="text-center">Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    // Navbatlarni yuklash
+    async function loadQueue() {
+      const tbody = document.getElementById('queue-tbody');
+      const result = await fetchAPI('/queue');
+      
+      if (result.success && result.data.length > 0) {
+        // Statistika
+        const waiting = result.data.filter(q => q.status === 'waiting').length;
+        const completed = result.data.filter(q => q.status === 'completed').length;
+        const serving = result.data.find(q => q.status === 'serving');
+        
+        document.getElementById('waiting-count').textContent = waiting;
+        document.getElementById('completed-count').textContent = completed;
+        document.getElementById('current-number').textContent = serving ? serving.queueNumber : '-';
+        
+        tbody.innerHTML = result.data.map(queue => `
+          <tr class="${queue.status === 'serving' ? 'table-success' : ''}">
+            <td><strong>${queue.queueNumber}</strong></td>
+            <td>${queue.name}</td>
+            <td>${queue.phone}</td>
+            <td>${queue.service}</td>
+            <td>${new Date(queue.createdAt).toLocaleTimeString('uz-UZ', {hour: '2-digit', minute: '2-digit'})}</td>
+            <td>${getStatusBadge(queue.status)}</td>
+            <td>
+              ${queue.status === 'waiting' ? `
+                <button class="btn btn-sm btn-success" onclick="startServing('${queue._id}')">
+                  <i class="bi bi-play"></i> Boshlash
+                </button>
+              ` : ''}
+              ${queue.status === 'serving' ? `
+                <button class="btn btn-sm btn-primary" onclick="completeService('${queue._id}')">
+                  <i class="bi bi-check"></i> Tugadi
+                </button>
+              ` : ''}
+              <button class="btn btn-sm btn-delete" onclick="deleteQueue('${queue._id}')">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center">Navbatlar topilmadi</td></tr>';
+        document.getElementById('waiting-count').textContent = '0';
+        document.getElementById('completed-count').textContent = '0';
+        document.getElementById('current-number').textContent = '-';
+      }
+    }
+    
+    function getStatusBadge(status) {
+      const badges = {
+        waiting: '<span class="badge bg-warning">Kutmoqda</span>',
+        serving: '<span class="badge bg-success">Xizmatda</span>',
+        completed: '<span class="badge bg-secondary">Tugallandi</span>',
+        cancelled: '<span class="badge bg-danger">Bekor</span>'
+      };
+      return badges[status] || status;
+    }
+    
+    async function startServing(id) {
+      const result = await sendAPI(`/queue/${id}/status`, 'PUT', { status: 'serving' });
+      if (result.success) loadQueue();
+    }
+    
+    async function completeService(id) {
+      const result = await sendAPI(`/queue/${id}/status`, 'PUT', { status: 'completed' });
+      if (result.success) loadQueue();
+    }
+    
+    async function callNext() {
+      // Avval hozirgi xizmatni tugatish
+      const result = await fetchAPI('/queue');
+      if (result.success) {
+        const serving = result.data.find(q => q.status === 'serving');
+        if (serving) {
+          await sendAPI(`/queue/${serving._id}/status`, 'PUT', { status: 'completed' });
+        }
+        
+        // Keyingi kutayotganni boshlash
+        const nextWaiting = result.data.find(q => q.status === 'waiting');
+        if (nextWaiting) {
+          await sendAPI(`/queue/${nextWaiting._id}/status`, 'PUT', { status: 'serving' });
+        }
+        loadQueue();
+      }
+    }
+    
+    async function completeCurrentService() {
+      const result = await fetchAPI('/queue');
+      if (result.success) {
+        const serving = result.data.find(q => q.status === 'serving');
+        if (serving) {
+          await sendAPI(`/queue/${serving._id}/status`, 'PUT', { status: 'completed' });
+          loadQueue();
+        }
+      }
+    }
+    
+    async function deleteQueue(id) {
+      if (!confirm('Navbatni o\'chirmoqchimisiz?')) return;
+      const result = await sendAPI(`/queue/${id}`, 'DELETE');
+      if (result.success) loadQueue();
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      loadQueue();
+      // Har 5 sekundda yangilash
+      setInterval(loadQueue, 5000);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelin Ko'ylaklari - Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <h3>💍 Wedding Salon</h3>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html"><i class="bi bi-speedometer2"></i> <span>Dashboard</span></a></li>
+      <li><a href="services.html"><i class="bi bi-list-check"></i> <span>Xizmatlar</span></a></li>
+      <li><a href="wedding-dresses.html" class="active"><i class="bi bi-heart"></i> <span>Kelin ko'ylaklari</span></a></li>
+      <li><a href="gallery.html"><i class="bi bi-images"></i> <span>Galereya</span></a></li>
+      <li><a href="bookings.html"><i class="bi bi-calendar-check"></i> <span>Bronlar</span></a></li>
+      <li><a href="queue.html"><i class="bi bi-people"></i> <span>Navbat</span></a></li>
+      <li><a href="reviews.html"><i class="bi bi-star"></i> <span>Izohlar</span></a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="admin-header">
+      <h4><i class="bi bi-heart me-2"></i> Kelin Ko'ylaklari</h4>
+      <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Chiqish</button>
+    </div>
+
+    <!-- Add Dress Form -->
+    <div class="content-card">
+      <h5><i class="bi bi-plus-circle me-2"></i> Yangi ko'ylak qo'shish</h5>
+      <form id="add-dress-form">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">Eski narx (so'm)</label>
+            <input type="number" class="form-control" name="oldPrice" placeholder="Eski narx">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Yangi narx (so'm) *</label>
+            <input type="number" class="form-control" name="price" placeholder="Yangi narx" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Rasm *</label>
+            <input type="file" class="form-control" name="image" accept="image/*" required>
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-plus-lg me-1"></i> Qo'shish
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Dresses Grid -->
+    <div class="content-card">
+      <h5><i class="bi bi-grid me-2"></i> Ko'ylaklar ro'yxati</h5>
+      <div class="row g-4" id="dresses-container">
+        <div class="col-12 text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="mt-2">Yuklanmoqda...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal fade" id="editDressModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-pencil me-2"></i> Ko'ylakni tahrirlash</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="edit-dress-form">
+            <input type="hidden" id="edit-dress-id">
+            <div class="mb-3">
+              <label class="form-label">Eski narx (so'm)</label>
+              <input type="number" class="form-control" id="edit-dress-oldPrice">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Yangi narx (so'm) *</label>
+              <input type="number" class="form-control" id="edit-dress-price" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Yangi rasm (ixtiyoriy)</label>
+              <input type="file" class="form-control" id="edit-dress-image" accept="image/*">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-check-lg me-1"></i> Saqlash
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    // Ko'ylaklarni yuklash
+    async function loadDressesGrid() {
+      const container = document.getElementById('dresses-container');
+      const result = await fetchAPI('/wedding-dresses');
+      
+      if (result.success && result.data.length > 0) {
+        container.innerHTML = result.data.map(dress => {
+          // Rasm URL ni aniqlash
+          let imageUrl;
+          if (dress.image.startsWith('http')) {
+            imageUrl = dress.image;
+          } else if (dress.image.startsWith('/images')) {
+            imageUrl = `http://localhost:5000${dress.image}`;
+          } else {
+            imageUrl = `http://localhost:5000/uploads/${dress.image}`;
+          }
+          
+          const discount = dress.oldPrice && dress.oldPrice > dress.price 
+            ? Math.round(((dress.oldPrice - dress.price) / dress.oldPrice) * 100) 
+            : 0;
+          
+          return `
+            <div class="col-md-4 col-lg-3">
+              <div class="card h-100" style="border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <div class="position-relative">
+                  <img src="${imageUrl}" class="card-img-top" style="height: 280px; object-fit: cover;" 
+                       onerror="this.src='https://via.placeholder.com/400x500?text=Rasm+topilmadi'">
+                  ${discount > 0 ? `<span class="position-absolute top-0 start-0 m-2 badge bg-danger">-${discount}%</span>` : ''}
+                </div>
+                <div class="card-body text-center">
+                  ${dress.oldPrice && dress.oldPrice > dress.price ? `
+                    <p class="mb-1">
+                      <del class="text-muted">${formatPrice(dress.oldPrice)} so'm</del>
+                    </p>
+                    <h5 class="text-danger mb-3">${formatPrice(dress.price)} so'm</h5>
+                  ` : `
+                    <h5 class="text-primary mb-3">${formatPrice(dress.price)} so'm</h5>
+                  `}
+                  <div class="d-flex gap-2 justify-content-center">
+                    <button class="btn btn-sm btn-edit" onclick="editDressItem('${dress._id}')">
+                      <i class="bi bi-pencil"></i> Tahrirlash
+                    </button>
+                    <button class="btn btn-sm btn-delete" onclick="deleteDressItem('${dress._id}')">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        container.innerHTML = '<div class="col-12 text-center py-5"><i class="bi bi-inbox display-4 text-muted"></i><p class="mt-3 text-muted">Ko\'ylaklar topilmadi</p></div>';
+      }
+    }
+    
+    // Ko'ylak qo'shish
+    async function addDressItem(e) {
+      e.preventDefault();
+      
+      const form = e.target;
+      const formData = new FormData();
+      formData.append('oldPrice', form.oldPrice.value || 0);
+      formData.append('price', form.price.value);
+      formData.append('image', form.image.files[0]);
+      
+      const result = await sendAPI('/wedding-dresses', 'POST', formData, true);
+      
+      if (result.success) {
+        alert('Ko\'ylak qo\'shildi!');
+        form.reset();
+        loadDressesGrid();
+      } else {
+        alert(result.message || 'Xatolik yuz berdi');
+      }
+    }
+    
+    // Ko'ylakni tahrirlash
+    async function editDressItem(id) {
+      const result = await fetchAPI(`/wedding-dresses/${id}`);
+      
+      if (result.success) {
+        const dress = result.data;
+        document.getElementById('edit-dress-id').value = dress._id;
+        document.getElementById('edit-dress-oldPrice').value = dress.oldPrice || '';
+        document.getElementById('edit-dress-price').value = dress.price;
+        
+        new bootstrap.Modal(document.getElementById('editDressModal')).show();
+      }
+    }
+    
+    // Ko'ylakni yangilash
+    async function updateDressItem(e) {
+      e.preventDefault();
+      
+      const id = document.getElementById('edit-dress-id').value;
+      const formData = new FormData();
+      formData.append('oldPrice', document.getElementById('edit-dress-oldPrice').value || 0);
+      formData.append('price', document.getElementById('edit-dress-price').value);
+      
+      const imageFile = document.getElementById('edit-dress-image').files[0];
+      if (imageFile) {
+        formData.append('image', imageFile);
+      }
+      
+      const result = await sendAPI(`/wedding-dresses/${id}`, 'PUT', formData, true);
+      
+      if (result.success) {
+        alert('Ko\'ylak yangilandi!');
+        bootstrap.Modal.getInstance(document.getElementById('editDressModal')).hide();
+        loadDressesGrid();
+      } else {
+        alert(result.message || 'Xatolik yuz berdi');
+      }
+    }
+    
+    // Ko'ylakni o'chirish
+    async function deleteDressItem(id) {
+      if (!confirm('Rostdan ham o\'chirmoqchimisiz?')) return;
+      
+      const result = await sendAPI(`/wedding-dresses/${id}`, 'DELETE');
+      
+      if (result.success) {
+        alert('Ko\'ylak o\'chirildi!');
+        loadDressesGrid();
+      } else {
+        alert(result.message || 'Xatolik yuz berdi');
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      loadDressesGrid();
+      document.getElementById('add-dress-form')?.addEventListener('submit', addDressItem);
+      document.getElementById('edit-dress-form')?.addEventListener('submit', updateDressItem);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bronlar - Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <h3>💍 Wedding Salon</h3>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html"><i class="bi bi-speedometer2"></i> <span>Dashboard</span></a></li>
+      <li><a href="services.html"><i class="bi bi-list-check"></i> <span>Xizmatlar</span></a></li>
+      <li><a href="wedding-dresses.html"><i class="bi bi-heart"></i> <span>Kelin ko'ylaklari</span></a></li>
+      <li><a href="gallery.html"><i class="bi bi-images"></i> <span>Galereya</span></a></li>
+      <li><a href="bookings.html" class="active"><i class="bi bi-calendar-check"></i> <span>Bronlar</span></a></li>
+      <li><a href="queue.html"><i class="bi bi-people"></i> <span>Navbat</span></a></li>
+      <li><a href="reviews.html"><i class="bi bi-star"></i> <span>Izohlar</span></a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="admin-header">
+      <h4><i class="bi bi-calendar-check me-2"></i> Bronlar Boshqaruvi</h4>
+      <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Chiqish</button>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="icon">📋</div>
+          <h3 id="total-bookings">0</h3>
+          <p>Jami bronlar</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="icon">⏳</div>
+          <h3 id="pending-bookings">0</h3>
+          <p>Kutilmoqda</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="icon">✅</div>
+          <h3 id="confirmed-bookings">0</h3>
+          <p>Tasdiqlangan</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="icon">🎉</div>
+          <h3 id="completed-bookings">0</h3>
+          <p>Bajarilgan</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="content-card">
+      <h5><i class="bi bi-table me-2"></i> Bronlar Ro'yxati</h5>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Mijoz</th>
+              <th>Telefon</th>
+              <th>Xizmat</th>
+              <th>Sana</th>
+              <th>Vaqt</th>
+              <th>Izoh</th>
+              <th>Holat</th>
+              <th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-tbody">
+            <tr><td colspan="9" class="text-center py-4">
+              <div class="spinner-border text-primary" role="status"></div>
+              <p class="mt-2 mb-0">Yuklanmoqda...</p>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Details Modal -->
+  <div class="modal fade" id="bookingDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i> Bron Tafsilotlari</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="booking-details-body">
+          <!-- Details will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    let allBookings = [];
+    
+    // Bronlarni yuklash
+    async function loadBookings() {
+      const tbody = document.getElementById('bookings-tbody');
+      const result = await fetchAPI('/bookings');
+      
+      if (result.success && result.data.length > 0) {
+        allBookings = result.data;
+        updateStats();
+        
+        tbody.innerHTML = result.data.map((booking, index) => `
+          <tr>
+            <td><strong>${index + 1}</strong></td>
+            <td>
+              <div class="d-flex align-items-center">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px; font-size: 14px;">
+                  ${booking.name.charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <strong>${booking.name}</strong>
+                </div>
+              </div>
+            </td>
+            <td><i class="bi bi-telephone me-1 text-primary"></i> ${booking.phone}</td>
+            <td><span class="badge bg-info">${booking.service}</span></td>
+            <td><i class="bi bi-calendar me-1 text-primary"></i> ${formatDate(booking.date)}</td>
+            <td><i class="bi bi-clock me-1 text-primary"></i> ${booking.time}</td>
+            <td>${booking.note ? `<small class="text-muted">${booking.note.substring(0, 30)}${booking.note.length > 30 ? '...' : ''}</small>` : '<span class="text-muted">-</span>'}</td>
+            <td>${getStatusBadge(booking.status)}</td>
+            <td>
+              <div class="btn-group">
+                <button class="btn btn-sm btn-outline-primary" onclick="viewBookingDetails('${booking._id}')" title="Ko'rish">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-success" onclick="updateBookingStatus('${booking._id}', 'confirmed')" title="Tasdiqlash">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-info" onclick="updateBookingStatus('${booking._id}', 'completed')" title="Bajarildi">
+                  <i class="bi bi-check-all"></i>
+                </button>
+                <button class="btn btn-sm btn-delete" onclick="deleteBooking('${booking._id}')" title="O'chirish">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-5"><i class="bi bi-inbox display-4 text-muted"></i><p class="mt-3 text-muted">Bronlar topilmadi</p></td></tr>';
+      }
+    }
+    
+    function updateStats() {
+      document.getElementById('total-bookings').textContent = allBookings.length;
+      document.getElementById('pending-bookings').textContent = allBookings.filter(b => b.status === 'pending').length;
+      document.getElementById('confirmed-bookings').textContent = allBookings.filter(b => b.status === 'confirmed').length;
+      document.getElementById('completed-bookings').textContent = allBookings.filter(b => b.status === 'completed').length;
+    }
+    
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('uz-UZ', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+    
+    function getStatusBadge(status) {
+      const badges = {
+        pending: '<span class="badge bg-warning"><i class="bi bi-hourglass-split me-1"></i>Kutilmoqda</span>',
+        confirmed: '<span class="badge bg-primary"><i class="bi bi-check-circle me-1"></i>Tasdiqlangan</span>',
+        completed: '<span class="badge bg-success"><i class="bi bi-check-all me-1"></i>Bajarildi</span>',
+        cancelled: '<span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Bekor qilindi</span>'
+      };
+      return badges[status] || status;
+    }
+    
+    function viewBookingDetails(id) {
+      const booking = allBookings.find(b => b._id === id);
+      if (!booking) return;
+      
+      const detailsHtml = `
+        <div class="booking-details">
+          <div class="text-center mb-4">
+            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; font-size: 32px;">
+              ${booking.name.charAt(0).toUpperCase()}
+            </div>
+            <h4 class="mb-1">${booking.name}</h4>
+            ${getStatusBadge(booking.status)}
+          </div>
+          
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block"><i class="bi bi-telephone me-1"></i> Telefon</small>
+                <strong>${booking.phone}</strong>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block"><i class="bi bi-briefcase me-1"></i> Xizmat</small>
+                <strong>${booking.service}</strong>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block"><i class="bi bi-calendar me-1"></i> Sana</small>
+                <strong>${formatDate(booking.date)}</strong>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block"><i class="bi bi-clock me-1"></i> Vaqt</small>
+                <strong>${booking.time}</strong>
+              </div>
+            </div>
+            ${booking.note ? `
+            <div class="col-12">
+              <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block"><i class="bi bi-chat-text me-1"></i> Qo'shimcha izoh</small>
+                <p class="mb-0 mt-2">${booking.note}</p>
+              </div>
+            </div>
+            ` : ''}
+            <div class="col-12">
+              <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block"><i class="bi bi-calendar-plus me-1"></i> Yaratilgan</small>
+                <strong>${new Date(booking.createdAt).toLocaleString('uz-UZ')}</strong>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mt-4 d-flex gap-2">
+            <button class="btn btn-success flex-fill" onclick="updateBookingStatus('${booking._id}', 'confirmed'); bootstrap.Modal.getInstance(document.getElementById('bookingDetailsModal')).hide();">
+              <i class="bi bi-check-lg me-1"></i> Tasdiqlash
+            </button>
+            <button class="btn btn-primary flex-fill" onclick="updateBookingStatus('${booking._id}', 'completed'); bootstrap.Modal.getInstance(document.getElementById('bookingDetailsModal')).hide();">
+              <i class="bi bi-check-all me-1"></i> Bajarildi
+            </button>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('booking-details-body').innerHTML = detailsHtml;
+      new bootstrap.Modal(document.getElementById('bookingDetailsModal')).show();
+    }
+    
+    async function updateBookingStatus(id, status) {
+      const result = await sendAPI(`/bookings/${id}/status`, 'PUT', { status });
+      if (result.success) {
+        loadBookings();
+      }
+    }
+    
+    async function deleteBooking(id) {
+      if (!confirm('Bronni o\'chirmoqchimisiz?')) return;
+      const result = await sendAPI(`/bookings/${id}`, 'DELETE');
+      if (result.success) {
+        loadBookings();
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      loadBookings();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xizmatlar - Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <h3>💍 Wedding Salon</h3>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html"><i class="bi bi-speedometer2"></i> <span>Dashboard</span></a></li>
+      <li><a href="services.html" class="active"><i class="bi bi-list-check"></i> <span>Xizmatlar</span></a></li>
+      <li><a href="wedding-dresses.html"><i class="bi bi-heart"></i> <span>Kelin ko'ylaklari</span></a></li>
+      <li><a href="gallery.html"><i class="bi bi-images"></i> <span>Galereya</span></a></li>
+      <li><a href="bookings.html"><i class="bi bi-calendar-check"></i> <span>Bronlar</span></a></li>
+      <li><a href="queue.html"><i class="bi bi-people"></i> <span>Navbat</span></a></li>
+      <li><a href="reviews.html"><i class="bi bi-star"></i> <span>Izohlar</span></a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="admin-header">
+      <h4><i class="bi bi-list-check me-2"></i> Xizmatlar Boshqaruvi</h4>
+      <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Chiqish</button>
+    </div>
+
+    <!-- Add Service Form -->
+    <div class="content-card">
+      <h5><i class="bi bi-plus-circle me-2"></i> Yangi xizmat qo'shish</h5>
+      <form id="add-service-form">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">Xizmat nomi *</label>
+            <input type="text" class="form-control" name="name" placeholder="Xizmat nomi" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Kategoriya *</label>
+            <select class="form-select" name="category" required>
+              <option value="">Tanlang</option>
+              <option value="hair">💇‍♀️ Soch turmaklari</option>
+              <option value="makeup">💄 Make-up</option>
+              <option value="nails">💅 Manikyur/Pedikyur</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Tavsif *</label>
+            <input type="text" class="form-control" name="description" placeholder="Qisqa tavsif" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Narx (so'm) *</label>
+            <input type="number" class="form-control" name="price" placeholder="Narx" required>
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-plus-lg me-1"></i> Qo'shish
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Services by Category -->
+    <div class="row g-4">
+      <!-- Hair Services -->
+      <div class="col-12">
+        <div class="content-card">
+          <h5><i class="bi bi-scissors me-2"></i> 💇‍♀️ Soch Turmaklari</h5>
+          <div class="row g-3" id="hair-services">
+            <div class="col-12 text-center py-3">
+              <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Makeup Services -->
+      <div class="col-12">
+        <div class="content-card">
+          <h5><i class="bi bi-brush me-2"></i> 💄 Make-up Xizmatlari</h5>
+          <div class="row g-3" id="makeup-services">
+            <div class="col-12 text-center py-3">
+              <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Nail Services -->
+      <div class="col-12">
+        <div class="content-card">
+          <h5><i class="bi bi-hand-index me-2"></i> 💅 Manikyur / Pedikyur</h5>
+          <div class="row g-3" id="nails-services">
+            <div class="col-12 text-center py-3">
+              <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-pencil me-2"></i> Xizmatni tahrirlash</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="edit-service-form">
+            <input type="hidden" id="edit-id">
+            <div class="mb-3">
+              <label class="form-label">Xizmat nomi</label>
+              <input type="text" class="form-control" id="edit-name" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Kategoriya</label>
+              <select class="form-select" id="edit-category" required>
+                <option value="hair">💇‍♀️ Soch turmaklari</option>
+                <option value="makeup">💄 Make-up</option>
+                <option value="nails">💅 Manikyur/Pedikyur</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Tavsif</label>
+              <textarea class="form-control" id="edit-description" rows="3" required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Narx (so'm)</label>
+              <input type="number" class="form-control" id="edit-price" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-check-lg me-1"></i> Saqlash
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    // Service images by category
+    const serviceImages = {
+      hair: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=200',
+      makeup: 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=200',
+      nails: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=200'
+    };
+    
+    // Xizmatlarni yuklash
+    async function loadServicesGrid() {
+      const result = await fetchAPI('/services');
+      
+      if (result.success && result.data.length > 0) {
+        const categories = {
+          hair: [],
+          makeup: [],
+          nails: []
+        };
+        
+        result.data.forEach(service => {
+          if (categories[service.category]) {
+            categories[service.category].push(service);
+          }
+        });
+        
+        // Render each category
+        Object.keys(categories).forEach(cat => {
+          const container = document.getElementById(`${cat}-services`);
+          if (categories[cat].length > 0) {
+            container.innerHTML = categories[cat].map(service => `
+              <div class="col-md-4 col-lg-3">
+                <div class="card h-100" style="border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08);">
+                  <img src="${serviceImages[service.category]}" class="card-img-top" style="height: 120px; object-fit: cover;">
+                  <div class="card-body">
+                    <h6 class="card-title mb-1">${service.name}</h6>
+                    <p class="card-text small text-muted mb-2">${service.description}</p>
+                    <p class="mb-2">
+                      ${service.oldPrice && service.oldPrice > service.price ? `
+                        <del class="text-muted small">${formatPrice(service.oldPrice)}</del>
+                        <strong class="text-danger ms-1">${formatPrice(service.price)} so'm</strong>
+                      ` : `
+                        <strong class="text-primary">${formatPrice(service.price)} so'm</strong>
+                      `}
+                    </p>
+                    <div class="d-flex gap-1">
+                      <button class="btn btn-sm btn-edit flex-fill" onclick="editService('${service._id}')">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <button class="btn btn-sm btn-delete flex-fill" onclick="deleteService('${service._id}')">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            container.innerHTML = '<div class="col-12 text-center py-3 text-muted">Xizmatlar topilmadi</div>';
+          }
+        });
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      loadServicesGrid();
+      document.getElementById('add-service-form')?.addEventListener('submit', addService);
+      document.getElementById('edit-service-form')?.addEventListener('submit', updateService);
+    });
+  </script>
+</body>
+</html>

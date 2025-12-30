@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Wedding Salon</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-box">
+      <!-- Login Form -->
+      <div id="login-section">
+        <h2><i class="bi bi-shield-lock me-2"></i> Admin Panel</h2>
+        <div class="alert alert-danger" id="login-error" style="display: none;"></div>
+        <form id="login-form">
+          <div class="mb-3">
+            <label class="form-label"><i class="bi bi-person me-1"></i> Username</label>
+            <input type="text" class="form-control" id="username" placeholder="Username kiriting" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label"><i class="bi bi-key me-1"></i> Parol</label>
+            <input type="password" class="form-control" id="password" placeholder="Parol kiriting" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-box-arrow-in-right me-2"></i> Kirish
+          </button>
+        </form>
+        <hr class="my-4">
+        <p class="text-center text-muted mb-2">Yangi admin yaratish</p>
+        <button class="btn btn-outline-secondary w-100" onclick="showRegister()">
+          <i class="bi bi-person-plus me-2"></i> Ro'yxatdan o'tish
+        </button>
+      </div>
+      
+      <!-- Register Form -->
+      <div id="register-section" style="display: none;">
+        <h2><i class="bi bi-person-plus me-2"></i> Ro'yxatdan o'tish</h2>
+        <div class="alert alert-danger" id="register-error" style="display: none;"></div>
+        <div class="alert alert-success" id="register-success" style="display: none;"></div>
+        <form id="register-form">
+          <div class="mb-3">
+            <label class="form-label"><i class="bi bi-person me-1"></i> Username</label>
+            <input type="text" class="form-control" id="reg-username" placeholder="Username kiriting" required minlength="3">
+          </div>
+          <div class="mb-3">
+            <label class="form-label"><i class="bi bi-key me-1"></i> Parol</label>
+            <input type="password" class="form-control" id="reg-password" placeholder="Parol kiriting" required minlength="6">
+          </div>
+          <div class="mb-3">
+            <label class="form-label"><i class="bi bi-key-fill me-1"></i> Parolni tasdiqlang</label>
+            <input type="password" class="form-control" id="reg-confirm" placeholder="Parolni qayta kiriting" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-check-lg me-2"></i> Ro'yxatdan o'tish
+          </button>
+        </form>
+        <hr class="my-4">
+        <button class="btn btn-outline-secondary w-100" onclick="showLogin()">
+          <i class="bi bi-arrow-left me-2"></i> Kirish sahifasiga qaytish
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_URL = window.location.hostname === 'localhost' 
+      ? 'http://localhost:5000/api' 
+      : '/api';
+    
+    function showRegister() {
+      document.getElementById('login-section').style.display = 'none';
+      document.getElementById('register-section').style.display = 'block';
+    }
+    
+    function showLogin() {
+      document.getElementById('register-section').style.display = 'none';
+      document.getElementById('login-section').style.display = 'block';
+    }
+    
+    // Login
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const errorDiv = document.getElementById('login-error');
+      
+      try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          localStorage.setItem('adminToken', data.data.token);
+          window.location.href = 'dashboard.html';
+        } else {
+          errorDiv.textContent = data.message || 'Login xatosi';
+          errorDiv.style.display = 'block';
+        }
+      } catch (error) {
+        errorDiv.textContent = 'Server xatosi';
+        errorDiv.style.display = 'block';
+      }
+    });
+    
+    // Register
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const username = document.getElementById('reg-username').value;
+      const password = document.getElementById('reg-password').value;
+      const confirm = document.getElementById('reg-confirm').value;
+      const errorDiv = document.getElementById('register-error');
+      const successDiv = document.getElementById('register-success');
+      
+      errorDiv.style.display = 'none';
+      successDiv.style.display = 'none';
+      
+      if (password !== confirm) {
+        errorDiv.textContent = 'Parollar mos kelmadi';
+        errorDiv.style.display = 'block';
+        return;
+      }
+      
+      try {
+        const response = await fetch(`${API_URL}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          successDiv.textContent = 'Muvaffaqiyatli ro\'yxatdan o\'tdingiz! Endi kirishingiz mumkin.';
+          successDiv.style.display = 'block';
+          document.getElementById('register-form').reset();
+          
+          // Auto login after registration
+          setTimeout(() => {
+            localStorage.setItem('adminToken', data.data.token);
+            window.location.href = 'dashboard.html';
+          }, 1500);
+        } else {
+          errorDiv.textContent = data.message || 'Ro\'yxatdan o\'tish xatosi';
+          errorDiv.style.display = 'block';
+        }
+      } catch (error) {
+        errorDiv.textContent = 'Server xatosi';
+        errorDiv.style.display = 'block';
+      }
+    });
+    
+    // Check if already logged in
+    if (localStorage.getItem('adminToken')) {
+      window.location.href = 'dashboard.html';
+    }
+  </script>
+</body>
+</html>

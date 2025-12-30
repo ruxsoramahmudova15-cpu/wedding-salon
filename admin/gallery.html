@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galereya - Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <h3>💍 Wedding Salon</h3>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html"><i class="bi bi-speedometer2"></i> <span>Dashboard</span></a></li>
+      <li><a href="services.html"><i class="bi bi-list-check"></i> <span>Xizmatlar</span></a></li>
+      <li><a href="wedding-dresses.html"><i class="bi bi-heart"></i> <span>Kelin ko'ylaklari</span></a></li>
+      <li><a href="gallery.html" class="active"><i class="bi bi-images"></i> <span>Galereya</span></a></li>
+      <li><a href="bookings.html"><i class="bi bi-calendar-check"></i> <span>Bronlar</span></a></li>
+      <li><a href="queue.html"><i class="bi bi-people"></i> <span>Navbat</span></a></li>
+      <li><a href="reviews.html"><i class="bi bi-star"></i> <span>Izohlar</span></a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="admin-header">
+      <h4><i class="bi bi-images me-2"></i> Galereya Boshqaruvi</h4>
+      <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Chiqish</button>
+    </div>
+
+    <!-- Add Image Form -->
+    <div class="content-card">
+      <h5><i class="bi bi-plus-circle me-2"></i> Yangi rasm qo'shish</h5>
+      <form id="add-gallery-form">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label class="form-label">Rasm sarlavhasi *</label>
+            <input type="text" class="form-control" name="title" placeholder="Rasm sarlavhasi" required>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">Rasm fayli *</label>
+            <input type="file" class="form-control" name="image" accept="image/*" required>
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-upload me-1"></i> Yuklash
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Gallery Grid -->
+    <div class="content-card">
+      <h5><i class="bi bi-grid me-2"></i> Rasmlar</h5>
+      <div class="row g-4" id="gallery-container">
+        <div class="col-12 text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="mt-2">Yuklanmoqda...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    // Galereya yuklash
+    async function loadGalleryGrid() {
+      const container = document.getElementById('gallery-container');
+      const result = await fetchAPI('/gallery');
+      
+      if (result.success && result.data.length > 0) {
+        container.innerHTML = result.data.map(image => {
+          // Rasm URL ni aniqlash
+          const imageUrl = image.image.startsWith('http') 
+            ? image.image 
+            : `http://localhost:5000/uploads/${image.image}`;
+          
+          return `
+            <div class="col-md-4 col-lg-3">
+              <div class="card h-100" style="border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <img src="${imageUrl}" class="card-img-top" style="height: 200px; object-fit: cover;" 
+                     onerror="this.src='https://via.placeholder.com/400x300?text=Rasm+topilmadi'">
+                <div class="card-body text-center">
+                  <p class="card-text mb-3">${image.title}</p>
+                  <button class="btn btn-sm btn-delete" onclick="deleteGalleryItem('${image._id}')">
+                    <i class="bi bi-trash me-1"></i> O'chirish
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        container.innerHTML = '<div class="col-12 text-center py-5"><i class="bi bi-inbox display-4 text-muted"></i><p class="mt-3 text-muted">Rasmlar topilmadi</p></div>';
+      }
+    }
+    
+    // Rasm qo'shish
+    async function addGalleryItem(e) {
+      e.preventDefault();
+      
+      const form = e.target;
+      const formData = new FormData();
+      formData.append('title', form.title.value);
+      formData.append('image', form.image.files[0]);
+      
+      const result = await sendAPI('/gallery', 'POST', formData, true);
+      
+      if (result.success) {
+        alert('Rasm qo\'shildi!');
+        form.reset();
+        loadGalleryGrid();
+      } else {
+        alert(result.message || 'Xatolik yuz berdi');
+      }
+    }
+    
+    // Rasmni o'chirish
+    async function deleteGalleryItem(id) {
+      if (!confirm('Rostdan ham o\'chirmoqchimisiz?')) return;
+      
+      const result = await sendAPI(`/gallery/${id}`, 'DELETE');
+      
+      if (result.success) {
+        alert('Rasm o\'chirildi!');
+        loadGalleryGrid();
+      } else {
+        alert(result.message || 'Xatolik yuz berdi');
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      loadGalleryGrid();
+      document.getElementById('add-gallery-form')?.addEventListener('submit', addGalleryItem);
+    });
+  </script>
+</body>
+</html>

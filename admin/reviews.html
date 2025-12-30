@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Izohlar - Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <h3>💄 Beauty Salon</h3>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html"><i class="bi bi-speedometer2"></i> <span>Dashboard</span></a></li>
+      <li><a href="services.html"><i class="bi bi-list-check"></i> <span>Xizmatlar</span></a></li>
+      <li><a href="wedding-dresses.html"><i class="bi bi-heart"></i> <span>Kelin ko'ylaklari</span></a></li>
+      <li><a href="gallery.html"><i class="bi bi-images"></i> <span>Galereya</span></a></li>
+      <li><a href="bookings.html"><i class="bi bi-calendar-check"></i> <span>Bronlar</span></a></li>
+      <li><a href="queue.html"><i class="bi bi-people"></i> <span>Navbat</span></a></li>
+      <li><a href="reviews.html" class="active"><i class="bi bi-star"></i> <span>Izohlar</span></a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="admin-header">
+      <h4>⭐ Izohlar</h4>
+      <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Chiqish</button>
+    </div>
+
+    <!-- Reviews Table -->
+    <div class="content-card">
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Mijoz</th>
+              <th>Reyting</th>
+              <th>Izoh</th>
+              <th>Sana</th>
+              <th>Holat</th>
+              <th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="reviews-tbody">
+            <tr><td colspan="6" class="text-center">Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    // Izohlarni yuklash
+    async function loadReviews() {
+      const tbody = document.getElementById('reviews-tbody');
+      const result = await fetchAPI('/reviews/all');
+      
+      if (result.success && result.data.length > 0) {
+        tbody.innerHTML = result.data.map(review => `
+          <tr>
+            <td>${review.name}</td>
+            <td>${getStars(review.rating)}</td>
+            <td>${review.comment.substring(0, 50)}${review.comment.length > 50 ? '...' : ''}</td>
+            <td>${new Date(review.createdAt).toLocaleDateString('uz-UZ')}</td>
+            <td>
+              ${review.approved 
+                ? '<span class="badge bg-success">Tasdiqlangan</span>' 
+                : '<span class="badge bg-warning">Kutilmoqda</span>'}
+            </td>
+            <td>
+              ${!review.approved ? `
+                <button class="btn btn-sm btn-success" onclick="approveReview('${review._id}')">
+                  <i class="bi bi-check"></i> Tasdiqlash
+                </button>
+              ` : ''}
+              <button class="btn btn-sm btn-delete" onclick="deleteReview('${review._id}')">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center">Izohlar topilmadi</td></tr>';
+      }
+    }
+    
+    function getStars(rating) {
+      let stars = '';
+      for (let i = 1; i <= 5; i++) {
+        stars += `<i class="bi bi-star${i <= rating ? '-fill text-warning' : ''}"></i>`;
+      }
+      return stars;
+    }
+    
+    async function approveReview(id) {
+      const result = await sendAPI(`/reviews/${id}/approve`, 'PUT');
+      if (result.success) {
+        loadReviews();
+      }
+    }
+    
+    async function deleteReview(id) {
+      if (!confirm('Izohni o\'chirmoqchimisiz?')) return;
+      const result = await sendAPI(`/reviews/${id}`, 'DELETE');
+      if (result.success) {
+        loadReviews();
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      loadReviews();
+    });
+  </script>
+</body>
+</html>

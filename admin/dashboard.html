@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <h3>💍 Wedding Salon</h3>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html" class="active"><i class="bi bi-speedometer2"></i> <span>Dashboard</span></a></li>
+      <li><a href="services.html"><i class="bi bi-list-check"></i> <span>Xizmatlar</span></a></li>
+      <li><a href="wedding-dresses.html"><i class="bi bi-heart"></i> <span>Kelin ko'ylaklari</span></a></li>
+      <li><a href="gallery.html"><i class="bi bi-images"></i> <span>Galereya</span></a></li>
+      <li><a href="bookings.html"><i class="bi bi-calendar-check"></i> <span>Bronlar</span></a></li>
+      <li><a href="queue.html"><i class="bi bi-people"></i> <span>Navbat</span></a></li>
+      <li><a href="reviews.html"><i class="bi bi-star"></i> <span>Izohlar</span></a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="admin-header">
+      <h4><i class="bi bi-speedometer2 me-2"></i> Dashboard</h4>
+      <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Chiqish</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-3 col-6">
+        <div class="stat-card">
+          <div class="icon">💇‍♀️</div>
+          <h3 id="services-count">0</h3>
+          <p>Xizmatlar</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card">
+          <div class="icon">👗</div>
+          <h3 id="dresses-count">0</h3>
+          <p>Kelin ko'ylaklari</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card">
+          <div class="icon">📅</div>
+          <h3 id="bookings-count">0</h3>
+          <p>Bronlar</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card">
+          <div class="icon">📩</div>
+          <h3 id="contacts-count">0</h3>
+          <p>Xabarlar</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="content-card">
+      <h5><i class="bi bi-lightning me-2"></i> Tezkor havolalar</h5>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <a href="services.html" class="btn btn-outline-primary w-100 py-3">
+            <i class="bi bi-plus-circle d-block mb-2" style="font-size: 1.5rem;"></i>
+            Xizmat qo'shish
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a href="wedding-dresses.html" class="btn btn-outline-primary w-100 py-3">
+            <i class="bi bi-heart d-block mb-2" style="font-size: 1.5rem;"></i>
+            Ko'ylak qo'shish
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a href="gallery.html" class="btn btn-outline-primary w-100 py-3">
+            <i class="bi bi-images d-block mb-2" style="font-size: 1.5rem;"></i>
+            Rasm yuklash
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a href="bookings.html" class="btn btn-outline-primary w-100 py-3">
+            <i class="bi bi-calendar-check d-block mb-2" style="font-size: 1.5rem;"></i>
+            Bronlarni ko'rish
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="content-card">
+      <h5><i class="bi bi-clock-history me-2"></i> So'nggi bronlar</h5>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Mijoz</th>
+              <th>Xizmat</th>
+              <th>Sana</th>
+              <th>Holat</th>
+            </tr>
+          </thead>
+          <tbody id="recent-bookings">
+            <tr><td colspan="4" class="text-center py-3">Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <a href="bookings.html" class="btn btn-sm btn-outline-primary mt-3">
+        <i class="bi bi-arrow-right me-1"></i> Barcha bronlarni ko'rish
+      </a>
+    </div>
+
+    <!-- Info -->
+    <div class="content-card">
+      <h5><i class="bi bi-info-circle me-2"></i> Ma'lumot</h5>
+      <p class="text-muted mb-0">
+        Bu admin panel orqali siz salon xizmatlarini, kelin ko'ylaklarini, galereya rasmlarini va bronlarni boshqarishingiz mumkin.
+        Chap tomondagi menyu orqali kerakli bo'limga o'ting.
+      </p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    async function loadDashboardData() {
+      const [services, dresses, bookings, contacts] = await Promise.all([
+        fetchAPI('/services'),
+        fetchAPI('/wedding-dresses'),
+        fetchAPI('/bookings'),
+        fetchAPI('/contact')
+      ]);
+      
+      document.getElementById('services-count').textContent = services.count || services.data?.length || 0;
+      document.getElementById('dresses-count').textContent = dresses.count || dresses.data?.length || 0;
+      document.getElementById('bookings-count').textContent = bookings.count || bookings.data?.length || 0;
+      document.getElementById('contacts-count').textContent = contacts.count || contacts.data?.length || 0;
+      
+      // Recent bookings
+      const tbody = document.getElementById('recent-bookings');
+      if (bookings.success && bookings.data?.length > 0) {
+        const recent = bookings.data.slice(0, 5);
+        tbody.innerHTML = recent.map(b => `
+          <tr>
+            <td><strong>${b.name}</strong></td>
+            <td>${b.service}</td>
+            <td>${new Date(b.date).toLocaleDateString('uz-UZ')}</td>
+            <td>${getStatusBadge(b.status)}</td>
+          </tr>
+        `).join('');
+      } else {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Bronlar topilmadi</td></tr>';
+      }
+    }
+    
+    function getStatusBadge(status) {
+      const badges = {
+        pending: '<span class="badge bg-warning">Kutilmoqda</span>',
+        confirmed: '<span class="badge bg-primary">Tasdiqlangan</span>',
+        completed: '<span class="badge bg-success">Bajarildi</span>',
+        cancelled: '<span class="badge bg-danger">Bekor qilindi</span>'
+      };
+      return badges[status] || status;
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      loadDashboardData();
+    });
+  </script>
+</body>
+</html>
